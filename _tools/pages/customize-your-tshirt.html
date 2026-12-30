@@ -1,0 +1,127 @@
+<!--
+{
+  "title": "Customize Your T-Shirt — Free Design Preview | Asha Garment Factory",
+  "description": "Upload your logo or artwork (JPG or PNG) and see it on a t-shirt in seconds. Pick a colour, place and size your design, download the mockup — then get it made by Asha Garment Factory.",
+  "short_name": "Customize Your T-Shirt",
+  "service_name": "Custom printed and embroidered t-shirts",
+  "service_type": "Custom t-shirt printing",
+  "badge": "Free Design Preview · No Sign-Up",
+  "h1": "Customize Your <span>T-Shirt</span>",
+  "sub": "Upload your logo or artwork and see how it looks on a tee — choose the colour, move and resize your design, and download the mockup. When you're happy, we'll make it for you.",
+  "hero_image": "page-hero-craftsperson.jpg",
+  "hero_alt": "A craftsperson finishing a garment at Asha Garment Factory, Hyderabad",
+  "hero_w": 1500,
+  "hero_h": 1001,
+  "hero_cta": ["#designer", "Start Designing"],
+  "testimonial": "lev",
+  "product": "T-Shirts & Polos",
+  "faq_heading": "Custom T-Shirt FAQs",
+  "faqs": [
+    ["What file should I upload?",
+     "A <strong>PNG with a transparent background</strong> gives the cleanest preview. JPGs work too — tick <em>Remove white background</em> to drop a plain white backdrop. For production we'll ask for the highest-resolution file you have, or a vector file (AI, PDF, SVG) if you have one."],
+    ["Is my design uploaded or stored anywhere?",
+     "No. The preview runs entirely in your browser — your artwork never leaves your device until you choose to send it to us."],
+    ["Will the printed t-shirt look exactly like the preview?",
+     "The preview shows placement, size and colour contrast. Before bulk production we make a <strong>physical sample in about 3 weeks</strong> so you can check the real print, fabric and fit."],
+    ["How many custom t-shirts do I need to order?",
+     "Our minimum is <strong>100 pieces per design</strong>. You can split that across sizes, and we can produce up to 20,000 pieces a month for larger programmes."],
+    ["Should my design be printed or embroidered?",
+     "Large, colourful artwork usually suits <strong>screen printing</strong> or <strong>heat transfer</strong>. Small logos on the chest look premium in <strong>embroidery</strong>. Send us your mockup and we'll recommend the best method and give you a price for each."],
+    ["How do I send my design for a quote?",
+     "Click <em>Download mockup</em>, then <em>Use this design in my quote</em> — it fills in your colour and placement. Email or WhatsApp us the mockup and your original artwork file, and we'll reply within 24 hours."]
+  ]
+}
+-->
+  <section class="section" id="designer">
+    <div class="container">
+      <div class="section-header text-center">
+        <span class="section-label">T-Shirt Designer</span>
+        <h2>See Your Design on a T-Shirt</h2>
+        <p style="max-width:600px;margin:0.75rem auto 0;">
+          Upload a JPG or PNG, then drag it into place. Your file stays on your device — nothing is uploaded.
+        </p>
+      </div>
+
+      <div class="designer">
+        <div class="designer-stage">
+          <canvas id="tee-canvas" width="1000" height="1100"
+            aria-label="T-shirt preview. Drag your design to move it."></canvas>
+          <p class="designer-empty" id="designer-empty">Upload a design to see it here</p>
+        </div>
+
+        <div class="designer-panel">
+          <div class="designer-step">
+            <h3><span>1</span> Upload your design</h3>
+            <label class="designer-drop" id="designer-drop" for="design-file">
+              <input type="file" id="design-file" accept="image/png,image/jpeg" />
+              <strong>Choose a JPG or PNG</strong>
+              <span>or drag and drop it here</span>
+            </label>
+            <p class="designer-msg" id="designer-msg" role="status" aria-live="polite"></p>
+            <label class="designer-check">
+              <input type="checkbox" id="remove-white" />
+              Remove white background <small>(for JPGs and logos on white)</small>
+            </label>
+          </div>
+
+          <div class="designer-step">
+            <h3><span>2</span> Pick a t-shirt colour</h3>
+            <div class="swatches" id="swatches" role="radiogroup" aria-label="T-shirt colour"></div>
+          </div>
+
+          <div class="designer-step">
+            <h3><span>3</span> Place and size it</h3>
+            <div class="placement" id="placement" role="group" aria-label="Design placement">
+              <button type="button" data-place="centre" class="active">Centre chest</button>
+              <button type="button" data-place="left">Left chest</button>
+              <button type="button" data-place="full">Full front</button>
+            </div>
+            <label class="designer-range" for="design-size">
+              <span>Size</span>
+              <input type="range" id="design-size" min="10" max="100" value="55" />
+              <output id="design-size-out">55%</output>
+            </label>
+            <p class="designer-hint">Tip: drag the design on the t-shirt to fine-tune its position.</p>
+          </div>
+
+          <div class="designer-actions">
+            <button type="button" class="btn btn-outline-dark" id="download-mockup" disabled>⬇ Download mockup</button>
+            <button type="button" class="btn btn-primary" id="use-design" disabled>Use this design in my quote</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="about">
+    <div class="container">
+      <div class="section-header text-center">
+        <span class="section-label">From Mockup to Production</span>
+        <h2>Your Design, Made in Our Factory</h2>
+      </div>
+      <div class="offer-grid">
+        <div class="offer-card reveal">
+          <h3>Printing or embroidery</h3>
+          <p>Screen printing and heat transfer for bold artwork; in-house multi-head embroidery for logos that look
+            premium on the chest.</p>
+        </div>
+        <div class="offer-card reveal reveal-delay-1">
+          <h3>Your fabric and fit</h3>
+          <p>Crew neck, V-neck, ringer, oversized and boxy fits, cut to your size chart in the fabric weight (GSM)
+            you choose.</p>
+        </div>
+        <div class="offer-card reveal reveal-delay-2">
+          <h3>Sample before bulk</h3>
+          <p>A physical sample in about 3 weeks so you can check print, colour and fit — then bulk production in
+            6–10 weeks from 100 pieces per design.</p>
+        </div>
+      </div>
+      <p class="text-center" style="margin-top:2rem;">
+        Planning a full collection? See our <a href="/t-shirt-manufacturer-india/" style="color:var(--gold);font-weight:700;">t-shirt
+        manufacturing</a> and <a href="/garment-embroidery-printing-india/" style="color:var(--gold);font-weight:700;">embroidery
+        &amp; printing</a> services.
+      </p>
+    </div>
+  </section>
+
+  <script src="/js/tshirt-designer.js?v=2026-12-30" defer></script>

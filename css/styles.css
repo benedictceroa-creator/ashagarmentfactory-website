@@ -1408,3 +1408,136 @@ p  { color: var(--text-mid); }
 .consent-banner a { color: var(--gold); text-decoration: underline; }
 .consent-btns { display: flex; gap: 0.6rem; }
 .consent-btns .btn { padding: 0.55rem 1.1rem; font-size: 0.85rem; }
+
+/* ── T-SHIRT DESIGNER (/customize-your-tshirt/) ── */
+.designer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+.designer-stage {
+  position: relative;
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+#tee-canvas { display: block; width: 100%; height: auto; }
+#tee-canvas.has-art { cursor: grab; touch-action: none; }
+#tee-canvas.has-art:active { cursor: grabbing; }
+#tee-canvas:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.designer-empty {
+  position: absolute;
+  left: 50%; top: 42%;
+  transform: translate(-50%, -50%);
+  padding: 0.5rem 1rem;
+  border: 2px dashed rgba(15,28,46,0.25);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(15,28,46,0.55);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.designer-empty[hidden] { display: none; }
+
+.designer-panel { display: flex; flex-direction: column; gap: 1.75rem; }
+.designer-step h3 {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-size: 1.1rem; margin-bottom: 0.85rem;
+}
+.designer-step h3 span {
+  display: inline-grid; place-items: center;
+  width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: var(--gold); color: var(--navy-dark);
+  font-size: 0.85rem; font-weight: 800;
+}
+
+.designer-drop {
+  display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+  padding: 1.5rem 1rem;
+  border: 2px dashed var(--gold);
+  border-radius: var(--radius);
+  background: var(--white);
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.designer-drop:hover,
+.designer-drop.over { background: #fbf6ec; border-color: var(--navy); }
+.designer-drop:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.designer-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.designer-drop strong { color: var(--navy-dark); }
+.designer-drop span { font-size: 0.85rem; color: var(--text-mid); }
+.designer-msg { font-size: 0.85rem; margin-top: 0.5rem; color: #2e7d32; min-height: 1.2em; }
+.designer-msg.error { color: #c62828; }
+.designer-check {
+  display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+  font-size: 0.9rem; font-weight: 600; color: var(--navy-dark);
+  cursor: pointer; margin-top: 0.4rem;
+}
+.designer-check input { width: 1.05rem; height: 1.05rem; accent-color: var(--navy); }
+.designer-check small { font-weight: 400; color: var(--text-mid); }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.swatch {
+  position: relative;
+  width: 2.4rem; height: 2.4rem;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--swatch);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--white);
+  transition: transform var(--transition), border-color var(--transition);
+}
+.swatch:hover { transform: scale(1.08); }
+.swatch.active { border-color: var(--navy); box-shadow: inset 0 0 0 2px var(--white), 0 0 0 2px var(--gold); }
+.swatch:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.swatch-custom {
+  background: conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
+  overflow: hidden;
+}
+.swatch-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+.placement { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.placement button {
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 50px;
+  background: var(--white);
+  font-family: var(--font-main);
+  font-size: 0.88rem; font-weight: 600;
+  color: var(--navy-dark);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.placement button:hover { border-color: var(--gold); }
+.placement button.active { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.designer-range {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.85rem;
+  font-weight: 600; color: var(--navy-dark); font-size: 0.9rem;
+}
+.designer-range input { width: 100%; accent-color: var(--gold); }
+.designer-range output { font-variant-numeric: tabular-nums; min-width: 7.5em; text-align: right; color: var(--text-mid); }
+.designer-hint { font-size: 0.83rem; margin-top: 0.6rem; }
+
+.designer-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.designer-actions .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+@media (max-width: 960px) {
+  .designer { grid-template-columns: 1fr; gap: 1.75rem; }
+  /* Keep the t-shirt in view while scrolling through the controls */
+  .designer-stage {
+    position: sticky;
+    top: 76px;
+    z-index: 5;
+    width: min(100%, 34vh, 560px);
+    margin: 0 auto;
+  }
+}
+@media (max-width: 580px) {
+  .designer-actions .btn { width: 100%; justify-content: center; }
+  .designer-range output { min-width: 6.5em; }
+}

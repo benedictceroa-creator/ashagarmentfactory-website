@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / '_tools' / 'pages'
 SITE = 'https://www.ashagarmentfactory.co.in'
-CSS_VERSION = '2026-12-30'
+CSS_VERSION = '2026-12-30b'
 LASTMOD = '2026-12-30'
 
 WHATSAPP = 'https://wa.me/919985931288?text=Hi%2C+I%27d+like+to+enquire+about+garment+manufacturing+at+Asha+Garment+Factory.'
@@ -35,6 +35,7 @@ WHATSAPP = 'https://wa.me/919985931288?text=Hi%2C+I%27d+like+to+enquire+about+ga
 SERVICES = [
     ('private-label-clothing-manufacturer-india', 'Private Label Clothing'),
     ('t-shirt-manufacturer-india',                'T-Shirt Manufacturing'),
+    ('customize-your-tshirt',                     'Customize Your T-Shirt'),
     ('womens-wear-manufacturer-india',            "Women's Wear Manufacturing"),
     ('kids-wear-manufacturer-india',              'Kids Wear Manufacturing'),
     ('ethical-clothing-manufacturer-india',       'Ethical Manufacturing'),
@@ -194,6 +195,7 @@ def nav():
 
 
 def page_hero(meta):
+    cta_href, cta_text = meta.get('hero_cta', ['#quote', 'Request a Quote'])
     return f'''
   <section class="page-hero">
     <div class="hero-overlay"></div>
@@ -211,7 +213,7 @@ def page_hero(meta):
       <h1>{meta["h1"]}</h1>
       <p class="hero-sub">{meta["sub"]}</p>
       <div class="hero-btns">
-        <a href="#quote" class="btn btn-primary">Request a Quote</a>
+        <a href="{cta_href}" class="btn btn-primary">{esc(cta_text)}</a>
         <a href="{WHATSAPP}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">💬 WhatsApp Us</a>
       </div>
     </div>
