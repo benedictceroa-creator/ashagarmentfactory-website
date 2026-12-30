@@ -1367,3 +1367,44 @@ p  { color: var(--text-mid); }
   .facts-table th   { border-bottom: none; padding-bottom: 0.25rem; }
   .facts-table td   { padding-top: 0.25rem; }
 }
+
+/* ── MARKET CARD LINKS ── */
+.market-link {
+  display: inline-block;
+  margin-top: 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--navy-dark);
+  border-bottom: 2px solid var(--gold);
+}
+.market-link:hover { color: var(--gold); }
+
+.footer-bottom a { color: inherit; text-decoration: underline; }
+.footer-bottom a:hover { color: var(--gold); }
+
+/* ── COOKIE CONSENT (shown to European visitors only) ── */
+.consent-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-width: 620px;
+  margin: 0 auto;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--navy-dark);
+  color: rgba(255,255,255,0.85);
+  border: 1px solid rgba(201,169,110,0.35);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.consent-banner p { flex: 1 1 260px; color: rgba(255,255,255,0.85); }
+.consent-banner a { color: var(--gold); text-decoration: underline; }
+.consent-btns { display: flex; gap: 0.6rem; }
+.consent-btns .btn { padding: 0.55rem 1.1rem; font-size: 0.85rem; }

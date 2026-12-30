@@ -26,8 +26,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / '_tools' / 'pages'
 SITE = 'https://www.ashagarmentfactory.co.in'
-CSS_VERSION = '2026-11-03'
-LASTMOD = '2026-11-03'
+CSS_VERSION = '2026-12-30'
+LASTMOD = '2026-12-30'
 
 WHATSAPP = 'https://wa.me/919985931288?text=Hi%2C+I%27d+like+to+enquire+about+garment+manufacturing+at+Asha+Garment+Factory.'
 
@@ -37,10 +37,23 @@ SERVICES = [
     ('t-shirt-manufacturer-india',                'T-Shirt Manufacturing'),
     ('womens-wear-manufacturer-india',            "Women's Wear Manufacturing"),
     ('kids-wear-manufacturer-india',              'Kids Wear Manufacturing'),
-    ('low-moq-clothing-manufacturer-india',       'Low MOQ Production'),
     ('ethical-clothing-manufacturer-india',       'Ethical Manufacturing'),
     ('garment-embroidery-printing-india',         'Embroidery & Printing'),
+    ('low-moq-clothing-manufacturer-india',       'Pilot Runs & Low MOQ'),
 ]
+
+# Market pages — built from the same templates, listed in their own footer column.
+MARKETS = [
+    ('clothing-manufacturer-india-australia', 'For Australian Brands'),
+    ('clothing-manufacturer-india-europe',    'For European Brands'),
+    ('garment-manufacturer-hyderabad',        'Hyderabad & India'),
+]
+
+ALL_PAGES = SERVICES + MARKETS
+
+DEFAULT_AREA = ['AU', 'NZ', 'EU', 'GB', 'CH', 'US', 'QA', 'AE', 'IN']
+
+MONTHLY_CAPACITY = '20,000'
 
 TESTIMONIALS = {
     'barbara': ('🇨🇭', 'Mrs. Barbara', 'Swiss Bedsheet Brand · Switzerland',
@@ -64,7 +77,16 @@ TESTIMONIALS = {
 }
 
 PRODUCT_OPTIONS = ["Women's Wear", "Men's Wear", 'T-Shirts & Polos', 'Kids Wear',
-                   'Lifestyle / Activewear', 'Multiple Categories', 'Not sure yet']
+                   'Uniforms (School / Corporate)', 'Lifestyle / Activewear', 'Multiple Categories',
+                   'Not sure yet']
+
+# Keep in sync with the homepage form (index.html).
+COUNTRY_OPTIONS = ['Australia', 'New Zealand', 'India', 'Germany', 'France', 'Netherlands', 'Belgium',
+                   'Italy', 'Spain', 'Ireland', 'Sweden', 'Denmark', 'Norway', 'Finland', 'Switzerland',
+                   'United Kingdom', 'United States', 'Canada', 'UAE', 'Qatar', 'Saudi Arabia', 'Other']
+
+QUANTITY_OPTIONS = ['Under 500 pieces (pilot / sample run)', '500 – 2,000 pieces', '2,000 – 5,000 pieces',
+                    '5,000 – 10,000 pieces', '10,000 – 20,000 pieces', '20,000+ pieces (ongoing programme)']
 
 
 def esc(text):
@@ -198,12 +220,12 @@ def page_hero(meta):
 
 
 def stats_strip():
-    return '''
+    return f'''
   <section class="stats-strip" aria-label="Asha Garment Factory at a glance">
     <dl class="container stats-grid">
       <div>
-        <dt class="stat-item-label">Minimum order per style</dt>
-        <dd class="stat-item-num">100 pcs</dd>
+        <dt class="stat-item-label">Monthly capacity</dt>
+        <dd class="stat-item-num">{MONTHLY_CAPACITY} pcs</dd>
       </div>
       <div>
         <dt class="stat-item-label">Sample development</dt>
@@ -228,7 +250,7 @@ PROCESS = [
     ('Cutting & Stitching', 'Patterns are cut and sewn on industrial lockstitch and overlock machines by skilled craftspeople in our Hyderabad factory.'),
     ('Embellishment', 'Embroidery, screen printing, heat transfer, labels and hangtags are planned into production and quality-checked with the garment.'),
     ('Quality Control', 'Three-stage inspection — in-process, post-production and pre-shipment — covering stitching, colour fastness, measurements and finish.'),
-    ('Packing & Export', 'Export packing, documentation and shipping to the USA, UK, Europe, the Middle East or wherever your brand is based.'),
+    ('Packing & Export', 'Export packing, documentation and shipping to Australia, Europe, the UK, the USA, the Middle East — or delivery anywhere in India.'),
 ]
 
 
@@ -311,8 +333,9 @@ def faq(meta):
 
 
 def related(current):
-    links = '\n'.join(f'        <a class="related-link" href="/{slug}/">{esc(name)}</a>'
-                      for slug, name in SERVICES if slug != current)
+    def links(pages):
+        return '\n'.join(f'        <a class="related-link" href="/{slug}/">{esc(name)}</a>'
+                         for slug, name in pages if slug != current)
     return f'''
   <section class="section section-alt" id="services">
     <div class="container">
@@ -321,17 +344,27 @@ def related(current):
         <h2>Explore Our Manufacturing Services</h2>
       </div>
       <div class="related-grid">
-{links}
+{links(SERVICES)}
+      </div>
+      <h3 class="related-intro">Markets We Serve</h3>
+      <div class="related-grid">
+{links(MARKETS)}
       </div>
     </div>
   </section>
 '''
 
 
-def quote_form(selected=''):
-    options = '\n'.join(
+def option_list(values, selected=''):
+    return '\n'.join(
         f'                  <option{" selected" if opt == selected else ""}>{esc(opt)}</option>'
-        for opt in PRODUCT_OPTIONS)
+        for opt in values)
+
+
+def quote_form(selected='', country=''):
+    options = option_list(PRODUCT_OPTIONS, selected)
+    countries = option_list(COUNTRY_OPTIONS, country)
+    quantities = option_list(QUANTITY_OPTIONS)
     return f'''
   <section class="section section-dark" id="quote">
     <img class="section-bg-img" src="/Images/quote-embroidery.jpg" alt="" width="932" height="1400" loading="lazy" />
@@ -346,7 +379,7 @@ def quote_form(selected=''):
             just a conversation about how we can serve your brand.
           </p>
           <ul class="feature-list" style="margin-bottom:2rem;">
-            <li style="color:rgba(255,255,255,0.8);border-color:rgba(255,255,255,0.1);">Minimum order from 100 pieces per style</li>
+            <li style="color:rgba(255,255,255,0.8);border-color:rgba(255,255,255,0.1);">Capacity of up to {MONTHLY_CAPACITY} pieces a month</li>
             <li style="color:rgba(255,255,255,0.8);border-color:rgba(255,255,255,0.1);">Sample in about 3 weeks; bulk in 6–10 weeks</li>
             <li style="color:rgba(255,255,255,0.8);border-color:rgba(255,255,255,0.1);">Export documentation and shipping handled</li>
           </ul>
@@ -390,20 +423,7 @@ def quote_form(selected=''):
                 <label for="country">Country *</label>
                 <select id="country" name="country" autocomplete="country-name" required>
                   <option value="">Select your country…</option>
-                  <option>United States</option>
-                  <option>United Kingdom</option>
-                  <option>Germany</option>
-                  <option>France</option>
-                  <option>Switzerland</option>
-                  <option>Netherlands</option>
-                  <option>UAE</option>
-                  <option>Qatar</option>
-                  <option>Saudi Arabia</option>
-                  <option>Kuwait</option>
-                  <option>Australia</option>
-                  <option>Canada</option>
-                  <option>India</option>
-                  <option>Other</option>
+{countries}
                 </select>
               </div>
 
@@ -416,14 +436,16 @@ def quote_form(selected=''):
               </div>
 
               <div class="form-group">
+                <label for="website">Company Website</label>
+                <input type="url" id="website" name="website" placeholder="https://yourbrand.com" autocomplete="url"
+                  inputmode="url" />
+              </div>
+
+              <div class="form-group">
                 <label for="quantity">Estimated Order Quantity</label>
                 <select id="quantity" name="quantity">
                   <option value="">Select range…</option>
-                  <option>100 – 500 pieces</option>
-                  <option>500 – 2,000 pieces</option>
-                  <option>2,000 – 5,000 pieces</option>
-                  <option>5,000 – 10,000 pieces</option>
-                  <option>10,000+ pieces</option>
+{quantities}
                 </select>
               </div>
 
@@ -441,7 +463,7 @@ def quote_form(selected=''):
               <div class="form-group full">
                 <label for="message">Tell Us About Your Requirements</label>
                 <textarea id="message" name="message"
-                  placeholder="Describe the garments you need — fabrics, styles, embellishments, certifications required, lead times, or anything else we should know…"></textarea>
+                  placeholder="Describe the garments you need — styles, fabrics, embellishments, target price per piece, delivery date, compliance or testing requirements…"></textarea>
               </div>
 
             </div>
@@ -465,6 +487,8 @@ def quote_form(selected=''):
 def footer():
     service_links = '\n'.join(f'            <li><a href="/{slug}/">{esc(name)}</a></li>'
                               for slug, name in SERVICES)
+    market_links = '\n'.join(f'            <li><a href="/{slug}/">{esc(name)}</a></li>'
+                             for slug, name in MARKETS)
     return f'''
   <footer class="footer">
     <div class="container">
@@ -483,21 +507,18 @@ def footer():
         </div>
 
         <div class="footer-col">
-          <h5>Navigate</h5>
+          <h5>Manufacturing</h5>
           <ul class="footer-links">
-            <li><a href="/#about">About AGF</a></li>
-            <li><a href="/#why-us">Why Manufacture With Us</a></li>
-            <li><a href="/#products">Products &amp; Catalogues</a></li>
-            <li><a href="/#impact">Our Mission</a></li>
-            <li><a href="/#testimonials">Client Testimonials</a></li>
-            <li><a href="/#faq">Buyer FAQ</a></li>
+{service_links}
           </ul>
         </div>
 
         <div class="footer-col">
-          <h5>Manufacturing</h5>
+          <h5>Markets</h5>
           <ul class="footer-links">
-{service_links}
+{market_links}
+            <li><a href="/#impact">Our Mission</a></li>
+            <li><a href="/#faq">Buyer FAQ</a></li>
           </ul>
         </div>
 
@@ -528,7 +549,7 @@ def footer():
       </div>
 
       <div class="footer-bottom">
-        <p>&copy; 2026 Asha Garment Factory. All rights reserved.</p>
+        <p>&copy; 2026 Asha Garment Factory. All rights reserved. · <a href="/privacy/">Privacy</a></p>
         <p style="color:rgba(255,255,255,0.25);">Manufacturing with purpose. Built with care.</p>
       </div>
     </div>
@@ -576,7 +597,7 @@ def schema_for(slug, meta):
                 '@type': 'Service', '@id': f'{url}#service',
                 'name': meta['service_name'], 'serviceType': meta['service_type'],
                 'description': meta['description'], 'provider': org,
-                'areaServed': ['US', 'GB', 'EU', 'CH', 'QA', 'AE', 'IN'],
+                'areaServed': meta.get('area_served', DEFAULT_AREA),
                 'offers': {
                     '@type': 'Offer',
                     'eligibleQuantity': {'@type': 'QuantitativeValue', 'minValue': 100,
@@ -619,7 +640,7 @@ def build_service(slug):
             + testimonial(meta['testimonial'])
             + faq(meta)
             + related(slug)
-            + quote_form(meta.get('product', ''))
+            + quote_form(meta.get('product', ''), meta.get('country', ''))
             + '\n  </main>\n'
             + footer())
     out = ROOT / slug / 'index.html'
@@ -632,7 +653,7 @@ def build_404():
     meta = {'title': 'Page Not Found | Asha Garment Factory',
             'description': 'The page you were looking for has moved. Explore garment manufacturing services from Asha Garment Factory, Hyderabad, India.'}
     links = '\n'.join(f'        <a class="related-link" href="/{slug}/">{esc(name)}</a>'
-                      for slug, name in SERVICES)
+                      for slug, name in ALL_PAGES)
     body = f'''
   <section class="section" style="padding-top:9rem;">
     <div class="container text-center">
@@ -657,11 +678,57 @@ def build_404():
     print('  built /404.html')
 
 
+def build_privacy():
+    meta = {'title': 'Privacy Policy | Asha Garment Factory',
+            'description': 'How Asha Garment Factory handles the information you share through this website, and how we use analytics and advertising cookies.'}
+    body = '''
+  <section class="section" style="padding-top:9rem;">
+    <div class="container prose" style="max-width:760px;">
+      <span class="section-label">Privacy</span>
+      <h1 style="margin-bottom:1.5rem;">Privacy Policy</h1>
+      <p><em>Last updated: 30 December 2026</em></p>
+
+      <h2>What we collect</h2>
+      <p>When you send a quote request, we receive the details you enter — your name, company, email, phone,
+        country, website, product and quantity, and your message — together with the page you submitted from and
+        how you found our site (for example a search engine or an advert). If you contact us by WhatsApp or email,
+        we receive what you send there.</p>
+
+      <h2>How we use it</h2>
+      <p>We use your details only to reply to your enquiry, prepare quotes and manage any order you place with us.
+        Quote requests are stored in a Google Sheet that only our team can access. We do not sell your details or
+        share them with anyone else for marketing.</p>
+
+      <h2>Analytics and advertising cookies</h2>
+      <p>We use Google Analytics to understand how visitors use this site, and Google Ads to measure whether our
+        adverts lead to enquiries. These tools may set cookies. Visitors in the European Economic Area, the UK and
+        Switzerland are asked for consent first, and these cookies are not used unless you accept. You can change
+        your choice at any time by clearing this site's cookies and local storage in your browser.</p>
+
+      <h2>Keeping and deleting your details</h2>
+      <p>We keep enquiry details for as long as we need them to work with you. To see, correct or delete the
+        information we hold about you, email
+        <a href="mailto:ashagarmentfactory@gmail.com" style="color:var(--gold);font-weight:700;">ashagarmentfactory@gmail.com</a>.</p>
+
+      <h2>Contact</h2>
+      <p>Asha Garment Factory, Hyderabad, Telangana, India.</p>
+    </div>
+  </section>
+'''
+    page = (head(meta, f'{SITE}/privacy/', None)
+            + nav() + '\n  <main id="main">\n' + body + '\n  </main>\n' + footer())
+    page = page.replace('href="#quote"', 'href="/#quote"')
+    out = ROOT / 'privacy' / 'index.html'
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(page, encoding='utf-8')
+    print('  built /privacy/')
+
+
 def build_sitemap():
     service_urls = '\n'.join(f'''  <url>
     <loc>{url_for(slug)}</loc>
     <lastmod>{LASTMOD}</lastmod>
-  </url>''' for slug, _ in SERVICES)
+  </url>''' for slug, _ in ALL_PAGES)
     sitemap = f'''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
@@ -693,8 +760,9 @@ def build_sitemap():
 
 if __name__ == '__main__':
     print('Building AGF service pages…')
-    for slug, _ in SERVICES:
+    for slug, _ in ALL_PAGES:
         build_service(slug)
     build_404()
+    build_privacy()
     build_sitemap()
     print('Done.')
