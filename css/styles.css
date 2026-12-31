@@ -1426,6 +1426,7 @@ p  { color: var(--text-mid); }
 }
 #tee-canvas { display: block; width: 100%; height: auto; }
 #tee-canvas.has-art { cursor: grab; touch-action: none; }
+#tee-canvas.loading { opacity: 0.6; transition: opacity 0.2s; }
 #tee-canvas.has-art:active { cursor: grabbing; }
 #tee-canvas:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
 .designer-empty {
@@ -1550,7 +1551,7 @@ p  { color: var(--text-mid); }
     top: 76px;
     z-index: 5;
   }
-  #tee-canvas { width: min(100%, 34vh, 560px); margin: 0 auto; }
+  #tee-canvas { width: min(100%, 30vh, 560px); margin: 0 auto; }
 }
 @media (max-width: 580px) {
   .designer-actions .btn { width: 100%; justify-content: center; }

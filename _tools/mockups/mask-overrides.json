@@ -1,0 +1,71 @@
+{
+ "regular-coconut-white": {
+  "tcb": 2.5,
+  "dl": [
+   38,
+   14
+  ],
+  "close": 9,
+  "passes": 2,
+  "fill": 1,
+  "ymax": 0.8,
+  "hull": 2
+ },
+ "box-coconut-white": {
+  "tcb": 2.5,
+  "dl": [
+   38,
+   14
+  ],
+  "close": 9,
+  "passes": 2,
+  "fill": 1,
+  "ymax": 0.86,
+  "hull": 2
+ },
+ "box-sage-green": {
+  "dl": [
+   40,
+   20
+  ]
+ },
+ "ringer-white-powder-blue": {
+  "tcb": 3.5,
+  "dl": [
+   40,
+   10
+  ],
+  "close": 9,
+  "passes": 2,
+  "fill": 1,
+  "ymax": 0.8,
+  "hull": 2
+ },
+ "ringer-white-navy": {
+  "tcb": 3.5,
+  "dl": [
+   40,
+   24
+  ],
+  "close": 9,
+  "passes": 2,
+  "fill": 1,
+  "ymax": 0.8,
+  "hull": 2
+ },
+ "ringer-white-hibiscus-red": {
+  "tcb": 3.5,
+  "dl": [
+   40,
+   10
+  ],
+  "close": 9,
+  "passes": 2,
+  "fill": 1,
+  "ymax": 0.8,
+  "hull": 2
+ },
+ "regular-black": {
+  "ymax": 0.86
+ }
+}

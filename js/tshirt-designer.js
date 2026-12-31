@@ -1,293 +1,157 @@
 /* =============================================
    ASHA GARMENT FACTORY — T-shirt designer
-   Pick one of our ready men's basics (the same styles sold at
-   shopforasha.com), upload a JPG/PNG and preview it on the tee.
+   Photo-realistic preview: the visitor's artwork is laid onto real
+   catalogue photos of our men's basics. Each photo has a map
+   (/Images/mockups/<file>-map.webp) holding:
+     R  fabric shading (170 = average brightness) — folds and shadows
+     G  fabric mask — where print is allowed (not arms, collar, buttons)
+     B  softened brightness — used to bend the print over the folds
    Everything runs in the browser; the file is never uploaded.
    ============================================= */
 (() => {
   const canvas = document.getElementById('tee-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
+  const STYLES = window.AGF_MOCKUPS;
+  if (!canvas || !STYLES) return;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
   const $ = id => document.getElementById(id);
   const fileInput = $('design-file'), drop = $('designer-drop'), msg = $('designer-msg');
   const removeWhite = $('remove-white'), sizeInput = $('design-size'), sizeOut = $('design-size-out');
   const emptyNote = $('designer-empty'), downloadBtn = $('download-mockup'), useBtn = $('use-design');
-  const styleWrap = $('styles'), swatches = $('swatches');
-  const basicCard = $('basic-card'), basicImg = $('basic-img'), basicName = $('basic-name'), basicLink = $('basic-link');
+  const styleWrap = $('styles'), swatches = $('swatches'), styleNote = $('style-note');
   const placementBtns = [...document.querySelectorAll('#placement button')];
 
-  const SHOP = 'https://www.shopforasha.com/products/';
-
-  /*
-   * Our ready men's basics. Colours were sampled from the product photos on
-   * shopforasha.com; `img` is a small photo in /Images/basics/.
-   */
-  const STYLES = {
-    box: {
-      name: 'Box Fit Tee', shape: 'box',
-      note: 'Structured, boxy cut with dropped shoulders and a shorter length.',
-      colours: [
-        ['Black', '#1b1b1c', 'box-black', 'over-sized-fit-t-shirt'],
-        ['Pearl White', '#f5f0ee', 'box-pearl-white', 'black-over-sized-fit-t-shirt-copy'],
-        ['Dark Grey', '#433e40', 'box-dark-grey', 'chocolate-sauce-brown-over-sized-fit-t-shirt'],
-        ['Navy', '#242538', 'box-navy', 'navy-blue-over-sized-fit-t-shirt'],
-        ['Rain Forest Green', '#25393a', 'box-rain-forest-green', 'rain-forest-green-over-sized-fit-t-shirt'],
-        ['Sage Green', '#aeb4a4', 'box-sage-green', 'sage-green-over-sized-fit-t-shirt'],
-        ['Peachy Pink', '#deb3b7', 'box-peachy-pink', 'peachy-pink-over-sized-fit-t-shirt'],
-        ['Finch Blue', '#94b0d8', 'box-finch-blue', 'crown-blue-over-sized-fit-t-shirt-copy'],
-      ],
-    },
-    relaxed: {
-      name: 'Relaxed Fit Tee', shape: 'relaxed',
-      note: 'Crew neck in 100% cotton single jersey — not too loose, not too tight.',
-      colours: [
-        ['Black', '#1b1b1c', 'relaxed-black', 'crew-neck-regular-fit-t-shirt'],
-        ['Pearl White', '#f5f0ee', 'relaxed-pearl-white', 'black-crew-neck-regular-fit-t-shirt-copy'],
-        ['Dark Grey', '#3f3b3c', 'relaxed-dark-grey', 'sage-green-crew-neck-regular-fit-t-shirt-copy'],
-        ['Navy', '#20233a', 'relaxed-navy', 'navy-crew-neck-regular-fit-t-shirt'],
-        ['Burgundy', '#4a262b', 'relaxed-burgundy', 'chocolate-sauce-brown-crew-neck-regular-fit-t-shirt'],
-        ['Rain Forest Green', '#25393a', 'relaxed-rain-forest-green', 'rain-forest-green-crew-neck-regular-fit-t-shirt'],
-        ['Sage Green', '#b4b9a9', 'relaxed-sage-green', 'sage-green-crew-neck-regular-fit-t-shirt'],
-        ['Peachy Pink', '#ddb0b5', 'relaxed-peachy-pink', 'peachy-pink-crew-neck-regular-fit-t-shirt'],
-        ['Blue Finch', '#95b1d9', 'relaxed-blue-finch', 'crown-blue-crew-neck-regular-fit-t-shirt-copy'],
-      ],
-    },
-    henley: {
-      name: "Men's Henley Tee", shape: 'relaxed', henley: true,
-      note: 'Buttoned placket neckline. Navy and Brown are full sleeve; Grey is half sleeve.',
-      colours: [
-        ['Navy', '#1c2030', 'henley-navy', 'mens-henley-tee-navy', { sleeve: 'long', button: '#d9d0bf' }],
-        ['Brown', '#542f1c', 'henley-brown', 'mens-henley-tee-brown', { sleeve: 'long', button: '#d9d0bf' }],
-        ['Grey', '#645e60', 'henley-grey', 'mens-half-sleeve-henley-tee-grey', { button: '#2f2b2c' }],
-      ],
-    },
-    ringer: {
-      name: 'Ringer Tee', shape: 'relaxed',
-      note: 'Relaxed fit with contrast striped rib at the neck and sleeves.',
-      colours: [
-        ['Navy', '#1e2137', 'ringer-navy', 'the-ringer-tee-navy', { trim: '#ece9e2' }],
-        ['Green', '#1d3029', 'ringer-green', 'relaxed-fit-ringer-tee-green', { trim: '#ece9e2' }],
-      ],
-    },
-    raglan: {
-      name: 'Raglan Sleeve Tee', shape: 'relaxed', raglan: true,
-      note: 'White body with contrast raglan sleeves running up to the collar.',
-      colours: [
-        ['White & Brown', '#efedf0', 'raglan-white-brown', 'mens-raglan-sleeve-tee-white-and-brown', { sleeves: '#563628' }],
-        ['White & Green', '#efedf0', 'raglan-white-green', 'mens-raglan-sleeve-tee-white-and-green', { sleeves: '#26322a' }],
-      ],
-    },
-  };
-
-  /* ── Garment outlines (1000 × 1100 canvas) ── */
-  const SHAPES = {
-    relaxed: {
-      neck: [385, 615, 95, 90],
-      short: 'M385 95 C430 185 570 185 615 95 L760 130 L955 360 L840 445 L775 370 ' +
-        'C780 600 785 820 792 1030 Q500 1058 208 1030 C215 820 220 600 225 370 L160 445 L45 360 L240 130 Z',
-      long: 'M385 95 C430 185 570 185 615 95 L760 130 C850 300 930 600 975 900 L870 925 ' +
-        'C840 700 800 520 775 400 C780 600 785 820 792 1030 Q500 1058 208 1030 C215 820 220 600 225 400 ' +
-        'C200 520 160 700 130 925 L25 900 C70 600 150 300 240 130 Z',
-      shoulderSeam: 'M240 130 C250 210 240 300 225 370',
-      shortHem: [[45, 360], [160, 445]],
-      longHem: [[25, 900], [130, 925]],
-      hem: 'M212 996 Q500 1024 788 996',
-      raglanSeam: 'M385 95 C330 200 270 300 225 370',
-      raglanLong: 'M385 95 C330 200 270 300 225 400',
-      place: { centre: [500, 420], left: [625, 330], full: [500, 560] },
-    },
-    box: {
-      neck: [395, 605, 110, 85],
-      short: 'M395 110 C440 195 560 195 605 110 L825 160 L978 440 L852 505 L815 465 L815 968 ' +
-        'L185 968 L185 465 L148 505 L22 440 L175 160 Z',
-      shoulderSeam: 'M182 172 C195 260 192 380 185 465',
-      shortHem: [[22, 440], [148, 505]],
-      hem: 'M185 935 L815 935',
-      place: { centre: [500, 430], left: [635, 340], full: [500, 560] },
-    },
-  };
-  const mirror = d => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${1000 - x} ${y}`);
-
-  // Print area: 400 px ≈ 36 cm on an adult size M tee.
-  const MAX_PRINT_W = 400;
-  const CM_PER_PX = 0.09;
-  const PLACEMENTS = {
-    centre: { label: 'centre chest', size: 55 },
-    left:   { label: 'left chest',   size: 22 },
-    full:   { label: 'full front',   size: 92 },
-  };
+  const CANVAS_H = 1100;        // internal canvas height; width follows the photo
+  const SHADE_STRENGTH = 0.85;  // how strongly fabric shading shows through the print
+  const BEND = 0.35;            // how far the print bends over folds (canvas px per brightness step)
   const MAX_FILE_MB = 20;
   const MAX_DIM = 1600;
 
+  // Placement presets: width in cm; design centre is `ox` cm right of the
+  // chest centre line. Chest prints hang from the style's chest-print line;
+  // a left-chest logo is centred `below` cm under the collar on every style.
+  const PLACEMENTS = {
+    centre: { label: 'centre chest', cm: 22, ox: 0 },
+    left:   { label: 'left chest',   cm: 9,  ox: 9.5, below: 10.5 },
+    full:   { label: 'full front',   cm: 28, ox: 0 },
+  };
+
   const state = {
-    style: 'box', colour: STYLES.box.colours[0], original: null, art: null,
-    x: 500, y: 430, size: 55, placement: 'centre', dragging: false, fileName: '',
+    style: 'regular', colour: null, original: null, art: null,
+    cm: 22, ox: 0, oy: 0, placement: 'centre', dragging: false, fileName: '',
   };
 
-  const isDark = hex => {
-    const n = parseInt(hex.slice(1), 16);
-    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 140;
-  };
-  const stroke = (path, style, width) => {
-    ctx.strokeStyle = style; ctx.lineWidth = width; ctx.stroke(path);
-  };
-  const P = d => new Path2D(d);
+  // Loaded photo, map pixels and scale for the current colourway
+  let view = null;
+  const cache = new Map();
 
-  function currentShape() {
-    const style = STYLES[state.style];
-    const shape = SHAPES[style.shape];
-    const opts = state.colour[4] || {};
-    const long = opts.sleeve === 'long' && shape.long;
-    return { style, shape, opts, long };
+  const loadImage = src => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+
+  async function loadColour(c) {
+    if (!cache.has(c.file)) {
+      cache.set(c.file, Promise.all([
+        loadImage(`/Images/mockups/${c.file}.webp`),
+        loadImage(`/Images/mockups/${c.file}-map.webp`),
+      ]));
+    }
+    const [photo, map] = await cache.get(c.file);
+    const s = CANVAS_H / c.h;
+    const W = Math.round(c.w * s), H = CANVAS_H;
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    o.imageSmoothingQuality = 'high';
+    o.drawImage(map, 0, 0, W, H);
+    return { c, photo, W, H, s, map: o.getImageData(0, 0, W, H).data };
   }
 
-  // Placement centre, nudged down on a Henley so the print clears the placket
-  function placeFor(key) {
-    const { style, shape } = currentShape();
-    const [x, y] = shape.place[key];
-    if (style.henley && key !== 'left') return [x, y + (key === 'centre' ? 90 : 40)];
-    return [x, y];
+  /* ── Geometry (canvas px) ── */
+  const pxPerCm = () => view.c.pxcm * view.s;
+  function anchor() {
+    const st = STYLES[state.style];
+    return { x: view.c.cx * view.s, y: (view.c.collar + st.chestTop * view.c.pxcm) * view.s };
   }
-
   function artBox() {
-    if (!state.art) return null;
-    const w = MAX_PRINT_W * state.size / 100;
+    if (!state.art || !view) return null;
+    const k = pxPerCm(), a = anchor();
+    const w = state.cm * k;
     const h = w * state.art.height / state.art.width;
-    return { x: state.x - w / 2, y: state.y - h / 2, w, h };
+    const cx = a.x + state.ox * k, cy = a.y + state.oy * k;
+    return { x: cx - w / 2, y: cy - h / 2, w, h };
   }
 
-  // A band across a sleeve end: hem edge a→b, pushed `depth` px up the sleeve
-  function sleeveBand([a, b], depth, toward) {
-    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-    let dx = toward[0] - mx, dy = toward[1] - my;
-    const len = Math.hypot(dx, dy); dx = dx / len * depth; dy = dy / len * depth;
-    return `M${a[0]} ${a[1]} L${b[0]} ${b[1]} L${b[0] + dx} ${b[1] + dy} L${a[0] + dx} ${a[1] + dy} Z`;
-  }
+  /* ── Rendering ── */
+  const artCanvas = document.createElement('canvas');
+  const artCtx = artCanvas.getContext('2d', { willReadFrequently: true });
 
   function render(forExport = false) {
-    const { style, shape, opts, long } = currentShape();
-    const colour = state.colour[1];
-    const dark = isDark(colour);
-    const seam = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.16)';
-    const bodyD = long ? shape.long : shape.short;
-    const body = P(bodyD);
-    const [nl, nr, ny, nd] = shape.neck;
-    const neckFront = `M${nl} ${ny} C${nl + 45} ${ny + nd} ${nr - 45} ${ny + nd} ${nr} ${ny}`;
-    const neckBack = P(`M${nl} ${ny} Q500 ${ny + 37} ${nr} ${ny} C${nr - 45} ${ny + nd} ${nl + 45} ${ny + nd} ${nl} ${ny} Z`);
-    const hemPair = long ? shape.longHem : shape.shortHem;
-    const shoulderTop = [240, 130];
+    if (!view) return;
+    const { W, H, photo, map } = view;
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(photo, 0, 0, W, H);
 
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#f7f5f0';
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
-    ctx.fillStyle = colour; ctx.fill(body);
-    ctx.restore();
-
-    ctx.save();
-    ctx.clip(body);
-
-    // Raglan: contrast sleeves running from underarm to the collar
-    if (style.raglan) {
-      // Everything outside the raglan seam on each side is sleeve
-      const seamD = long ? shape.raglanLong : shape.raglanSeam;
-      const sleeve = `${seamD} L0 1100 L0 0 L${nl} 0 Z`;
-      ctx.fillStyle = opts.sleeves;
-      ctx.fill(P(sleeve)); ctx.fill(P(mirror(sleeve)));
-    }
-
-    // Ringer: rib bands at the sleeve ends — trim, body-colour stripe, trim
-    if (opts.trim) {
-      [hemPair, hemPair.map(([x, y]) => [1000 - x, y])].forEach((pair, i) => {
-        const toward = i ? [760, 130] : shoulderTop;
-        [[34, opts.trim], [22, colour], [14, opts.trim]].forEach(([depth, fill]) => {
-          ctx.fillStyle = fill; ctx.fill(P(sleeveBand(pair, depth, toward)));
-        });
-      });
-    }
-
-    // Design
     const box = artBox();
-    if (box) ctx.drawImage(state.art, box.x, box.y, box.w, box.h);
-
-    // Fabric shading
-    const side = ctx.createLinearGradient(190, 0, 810, 0);
-    const edge = `rgba(0,0,0,${dark ? 0.16 : 0.08})`;
-    side.addColorStop(0, edge);
-    side.addColorStop(0.18, 'rgba(0,0,0,0)');
-    side.addColorStop(0.82, 'rgba(0,0,0,0)');
-    side.addColorStop(1, edge);
-    ctx.fillStyle = side; ctx.fillRect(0, 0, W, H);
-    const glow = ctx.createRadialGradient(470, 430, 40, 500, 520, 520);
-    glow.addColorStop(0, dark ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.18)');
-    glow.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-
-    // Seams and hems
-    if (style.raglan) {
-      const seamD = long ? shape.raglanLong : shape.raglanSeam;
-      stroke(P(seamD), 'rgba(0,0,0,0.18)', 3);
-      stroke(P(mirror(seamD)), 'rgba(0,0,0,0.18)', 3);
-    } else {
-      const s = long ? shape.shoulderSeam.replace('225 370', '225 400') : shape.shoulderSeam;
-      stroke(P(s), seam, 3);
-      stroke(P(mirror(s)), seam, 3);
-    }
-    if (!opts.trim) {
-      [hemPair, hemPair.map(([x, y]) => [1000 - x, y])].forEach((pair, i) => {
-        const band = sleeveBand(pair, long ? 40 : 26, i ? [760, 130] : shoulderTop);
-        const pts = band.match(/-?\d+(\.\d+)?/g).map(Number);
-        const sleeveSeam = dark || style.raglan ? 'rgba(255,255,255,0.14)' : seam;
-        stroke(P(`M${pts[6]} ${pts[7]} L${pts[4]} ${pts[5]}`), long ? 'rgba(0,0,0,0.22)' : sleeveSeam, 3);
-      });
-    }
-    stroke(P(shape.hem), seam, 3);
-    ctx.restore();
-
-    // Collar
-    const rib = opts.trim || colour;
-    ctx.fillStyle = colour; ctx.fill(neckBack);
-    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fill(neckBack);
-    stroke(P(neckFront), rib, 22);
-    if (opts.trim) stroke(P(neckFront), colour, 5);
-    else stroke(P(neckFront), dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)', 22);
-    stroke(P(`M${nl + 9} ${ny + 15} C${nl + 52} ${ny + nd + 7} ${nr - 52} ${ny + nd + 7} ${nr - 9} ${ny + 15}`), seam, 2.5);
-
-    // Henley placket and buttons
-    if (style.henley) {
-      const top = ny + nd * 0.75 + 4, bottom = top + 175;
-      ctx.fillStyle = colour; ctx.fillRect(478, top, 44, bottom - top);
-      ctx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
-      ctx.fillRect(478, top, 44, bottom - top);
-      stroke(P(`M478 ${top} L478 ${bottom} L522 ${bottom} L522 ${top}`), seam, 2.5);
-      [top + 35, top + 85, top + 135].forEach(y => {
-        ctx.beginPath(); ctx.arc(500, y, 10, 0, Math.PI * 2);
-        ctx.fillStyle = opts.button; ctx.fill();
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        [[-3, -3], [3, -3], [-3, 3], [3, 3]].forEach(([dx, dy]) => {
-          ctx.beginPath(); ctx.arc(500 + dx, y + dy, 1.6, 0, Math.PI * 2); ctx.fill();
-        });
-      });
-    }
-
-    if (box && state.dragging && !forExport) {
-      ctx.save();
-      ctx.setLineDash([10, 8]);
-      stroke(P(`M${box.x} ${box.y}h${box.w}v${box.h}h${-box.w}Z`), '#c9a96e', 3);
-      ctx.restore();
+    if (box) {
+      // Area of the canvas the print can touch (plus a margin for bending)
+      const pad = 6;
+      const x0 = Math.max(0, Math.floor(box.x) - pad), y0 = Math.max(0, Math.floor(box.y) - pad);
+      const x1 = Math.min(W, Math.ceil(box.x + box.w) + pad), y1 = Math.min(H, Math.ceil(box.y + box.h) + pad);
+      const bw = x1 - x0, bh = y1 - y0;
+      if (bw > 0 && bh > 0) {
+        artCanvas.width = bw; artCanvas.height = bh;
+        artCtx.clearRect(0, 0, bw, bh);
+        artCtx.imageSmoothingQuality = 'high';
+        artCtx.drawImage(state.art, box.x - x0, box.y - y0, box.w, box.h);
+        const art = artCtx.getImageData(0, 0, bw, bh).data;
+        const base = ctx.getImageData(x0, y0, bw, bh);
+        const px = base.data;
+        for (let y = 0; y < bh; y++) {
+          const gy = y0 + y;
+          for (let x = 0; x < bw; x++) {
+            const gx = x0 + x;
+            const mi = (gy * W + gx) * 4;
+            const mask = map[mi + 1] / 255;
+            if (mask === 0) continue;
+            // Bend: shift the sample along the brightness slope of the fabric
+            const l = gx > 0 ? map[mi - 2] : map[mi + 2], r = gx < W - 1 ? map[mi + 6] : map[mi + 2];
+            const u = gy > 0 ? map[mi - W * 4 + 2] : map[mi + 2], d = gy < H - 1 ? map[mi + W * 4 + 2] : map[mi + 2];
+            const sx = Math.round(x + (r - l) * BEND), sy = Math.round(y + (d - u) * BEND);
+            if (sx < 0 || sy < 0 || sx >= bw || sy >= bh) continue;
+            const ai = (sy * bw + sx) * 4;
+            const a = art[ai + 3] / 255 * mask * 0.97;
+            if (a === 0) continue;
+            const shade = 1 + (map[mi] / 170 - 1) * SHADE_STRENGTH;
+            const pi = (y * bw + x) * 4;
+            px[pi]     = px[pi]     * (1 - a) + Math.min(255, art[ai]     * shade) * a;
+            px[pi + 1] = px[pi + 1] * (1 - a) + Math.min(255, art[ai + 1] * shade) * a;
+            px[pi + 2] = px[pi + 2] * (1 - a) + Math.min(255, art[ai + 2] * shade) * a;
+          }
+        }
+        ctx.putImageData(base, x0, y0);
+      }
+      if (state.dragging && !forExport) {
+        ctx.save();
+        ctx.setLineDash([10, 8]); ctx.lineWidth = 3; ctx.strokeStyle = '#c9a96e';
+        ctx.strokeRect(box.x, box.y, box.w, box.h);
+        ctx.restore();
+      }
     }
 
     if (forExport) {
-      ctx.fillStyle = 'rgba(15,28,46,0.55)';
-      ctx.font = '600 22px Outfit, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(`${style.name} · ${state.colour[0]}`, 30, H - 26);
-      ctx.textAlign = 'right';
-      ctx.fillText('Mockup · Asha Garment Factory · ashagarmentfactory.co.in', W - 30, H - 26);
+      const st = STYLES[state.style];
+      const text = `${st.name} (${st.code}) · ${state.colour.name} — mockup by Asha Garment Factory · ashagarmentfactory.co.in`;
+      ctx.font = '600 20px Outfit, sans-serif';
+      const tw = ctx.measureText(text).width;
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.fillRect(0, H - 46, Math.min(W, tw + 36), 46);
+      ctx.fillStyle = 'rgba(15,28,46,0.85)';
+      ctx.fillText(text, 18, H - 16, W - 36);
     }
   }
 
@@ -304,7 +168,7 @@
     const c = document.createElement('canvas');
     c.width = Math.round(img.naturalWidth * scale);
     c.height = Math.round(img.naturalHeight * scale);
-    const cx = c.getContext('2d');
+    const cx = c.getContext('2d', { willReadFrequently: true });
     cx.drawImage(img, 0, 0, c.width, c.height);
     if (removeWhite.checked) {
       const data = cx.getImageData(0, 0, c.width, c.height);
@@ -316,7 +180,27 @@
       }
       cx.putImageData(data, 0, 0);
     }
-    state.art = c;
+    state.art = trim(c);
+  }
+
+  // Crop away empty (transparent) margins so "22 cm wide" means the artwork itself
+  function trim(c) {
+    const { width: w, height: h } = c;
+    const a = c.getContext('2d').getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (a[(y * w + x) * 4 + 3] > 12) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x;
+          if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0 || (x0 === 0 && y0 === 0 && x1 === w - 1 && y1 === h - 1)) return c;
+    const out = document.createElement('canvas');
+    out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(c, -x0, -y0);
+    return out;
   }
 
   function loadFile(file) {
@@ -369,7 +253,7 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.style = key;
-    b.textContent = s.name;
+    b.textContent = s.name.replace(' T-Shirt', '');
     b.setAttribute('role', 'radio');
     b.addEventListener('click', () => setStyle(key));
     styleWrap.appendChild(b);
@@ -383,54 +267,61 @@
       b.classList.toggle('active', on);
       b.setAttribute('aria-checked', on);
     });
-    $('style-note').textContent = s.note;
+    styleNote.textContent = `${s.code} · ${s.fabric}`;
     swatches.innerHTML = '';
     s.colours.forEach(c => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'swatch';
-      const second = c[4] && (c[4].sleeves || c[4].trim);
-      b.style.setProperty('--swatch', second
-        ? `linear-gradient(135deg, ${c[1]} 0 55%, ${second} 55% 100%)` : c[1]);
+      b.style.setProperty('--swatch', c.second
+        ? `linear-gradient(135deg, ${c.swatch} 0 55%, ${c.second} 55% 100%)` : c.swatch);
       b.setAttribute('role', 'radio');
-      b.setAttribute('aria-label', c[0]);
-      b.title = c[0];
+      b.setAttribute('aria-label', c.name);
+      b.title = c.name;
       b.addEventListener('click', () => setColour(c));
       swatches.appendChild(b);
     });
-    // Keep the same colour name when switching style, if this style has it
-    setColour(s.colours.find(c => c[0] === state.colour[0]) || s.colours[0]);
+    // Keep the same colour when the new style has it
+    const same = state.colour && s.colours.find(c => c.name === state.colour.name);
+    setColour(same || s.colours[0]);
   }
 
-  function setColour(c) {
+  let loading = 0;
+  async function setColour(c) {
     state.colour = c;
     [...swatches.children].forEach(el => {
-      const on = el.title === c[0];
+      const on = el.title === c.name;
       el.classList.toggle('active', on);
       el.setAttribute('aria-checked', on);
     });
-    const s = STYLES[state.style];
-    basicImg.src = `/Images/basics/${c[2]}.webp`;
-    basicImg.alt = `${s.name} in ${c[0]} from Shop for Asha`;
-    basicName.textContent = `${s.name} — ${c[0]}`;
-    basicLink.href = SHOP + c[3];
-    basicCard.hidden = false;
-    // Henley sleeves differ by colour, so placement can shift
-    if (state.placement) applyPlacement(state.placement); else render();
+    const ticket = ++loading;
+    canvas.classList.add('loading');
+    try {
+      const v = await loadColour(c);
+      if (ticket !== loading) return;   // a newer choice arrived meanwhile
+      view = v;
+      if (state.placement) applyPlacement(state.placement); else render();
+    } catch {
+      setMsg('Sorry, that photo could not be loaded. Please try again.', true);
+    } finally {
+      if (ticket === loading) canvas.classList.remove('loading');
+    }
   }
 
   /* ── Placement and size ── */
   function showSize() {
-    const cm = Math.round(MAX_PRINT_W * state.size / 100 * CM_PER_PX);
-    sizeOut.textContent = `${state.size}% · ≈ ${cm} cm`;
+    sizeOut.textContent = `${state.cm} cm wide`;
   }
 
   // resetSize: a placement button was clicked, so use that placement's usual size
   function applyPlacement(key, resetSize = false) {
+    const p = PLACEMENTS[key];
     state.placement = key;
-    [state.x, state.y] = placeFor(key);
-    if (resetSize) state.size = PLACEMENTS[key].size;
-    sizeInput.value = state.size;
+    if (resetSize) state.cm = p.cm;
+    const hCm = state.art ? state.cm * state.art.height / state.art.width : state.cm * 0.6;
+    state.ox = p.ox;
+    state.oy = p.below !== undefined ? p.below - STYLES[state.style].chestTop : hCm / 2;
+    sizeInput.value = state.cm;
     placementBtns.forEach(b => b.classList.toggle('active', b.dataset.place === key));
     showSize();
     render();
@@ -438,17 +329,27 @@
 
   placementBtns.forEach(b => b.addEventListener('click', () => applyPlacement(b.dataset.place, true)));
   sizeInput.addEventListener('input', () => {
-    state.size = +sizeInput.value;
-    showSize();
-    render();
+    state.cm = +sizeInput.value;
+    // Grow from the top edge for chest prints so the design doesn't creep up into the collar
+    if (state.placement && state.placement !== 'left') applyPlacement(state.placement);
+    else { showSize(); render(); }
   });
 
   /* ── Dragging (mouse, touch, pen) and arrow keys ── */
   const toCanvas = e => {
     const r = canvas.getBoundingClientRect();
-    return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+    return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
   };
   let grab = null;
+
+  const clampOffsets = () => {
+    state.ox = Math.max(-30, Math.min(30, state.ox));
+    state.oy = Math.max(-12, Math.min(60, state.oy));
+  };
+  const leavePreset = () => {
+    state.placement = null;
+    placementBtns.forEach(b => b.classList.remove('active'));
+  };
 
   canvas.addEventListener('pointerdown', e => {
     const box = artBox();
@@ -456,7 +357,7 @@
     const p = toCanvas(e);
     const pad = 30;
     if (p.x < box.x - pad || p.x > box.x + box.w + pad || p.y < box.y - pad || p.y > box.y + box.h + pad) return;
-    grab = { dx: p.x - state.x, dy: p.y - state.y };
+    grab = { x: p.x, y: p.y, ox: state.ox, oy: state.oy };
     state.dragging = true;
     canvas.setPointerCapture(e.pointerId);
     e.preventDefault();
@@ -464,17 +365,17 @@
   });
   canvas.addEventListener('pointermove', e => {
     if (!grab) return;
-    const p = toCanvas(e);
-    state.x = Math.max(150, Math.min(850, p.x - grab.dx));
-    state.y = Math.max(150, Math.min(1000, p.y - grab.dy));
+    const p = toCanvas(e), k = pxPerCm();
+    state.ox = grab.ox + (p.x - grab.x) / k;
+    state.oy = grab.oy + (p.y - grab.y) / k;
+    clampOffsets();
     render();
   });
   const endDrag = () => {
     if (!grab) return;
     grab = null;
     state.dragging = false;
-    state.placement = null;
-    placementBtns.forEach(b => b.classList.remove('active'));
+    leavePreset();
     render();
   };
   canvas.addEventListener('pointerup', endDrag);
@@ -482,22 +383,22 @@
 
   canvas.tabIndex = 0;
   canvas.addEventListener('keydown', e => {
-    const step = e.shiftKey ? 20 : 5;
+    const step = e.shiftKey ? 2 : 0.5;   // cm
     const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     if (!state.art || !moves[e.key]) return;
     e.preventDefault();
-    state.x += moves[e.key][0];
-    state.y += moves[e.key][1];
-    state.placement = null;
-    placementBtns.forEach(b => b.classList.remove('active'));
+    state.ox += moves[e.key][0];
+    state.oy += moves[e.key][1];
+    clampOffsets();
+    leavePreset();
     render();
   });
 
   /* ── Download & quote ── */
   function describe() {
-    const cm = Math.round(MAX_PRINT_W * state.size / 100 * CM_PER_PX);
+    const st = STYLES[state.style];
     const where = state.placement ? `on the ${PLACEMENTS[state.placement].label}` : 'in a custom position';
-    return `${STYLES[state.style].name} in ${state.colour[0]}, design ${where}, about ${cm} cm wide`;
+    return `${st.name} (${st.code}) in ${state.colour.name}, design ${where}, about ${state.cm} cm wide`;
   }
 
   downloadBtn.addEventListener('click', () => {
@@ -505,13 +406,13 @@
     canvas.toBlob(blob => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `${state.style}-tee-mockup-asha-garment-factory.png`;
+      a.download = `${state.colour.file}-mockup-asha-garment-factory.png`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       if (typeof track === 'function') {
-        track('tshirt_mockup_download', { tee_style: state.style, tee_colour: state.colour[0] });
+        track('tshirt_mockup_download', { tee_style: state.style, tee_colour: state.colour.name });
       }
     }, 'image/png');
     render();
@@ -530,6 +431,7 @@
     setTimeout(() => $('name') && $('name').focus({ preventScroll: true }), 600);
   });
 
-  setStyle('box');
+  showSize();
+  setStyle('regular');
   if (document.fonts) document.fonts.ready.then(() => render());
 })();

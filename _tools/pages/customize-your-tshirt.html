@@ -1,13 +1,13 @@
 <!--
 {
   "title": "Customize Your T-Shirt — Free Design Preview | Asha Garment Factory",
-  "description": "Upload your logo or artwork (JPG or PNG) and see it on our men's basics — box fit, relaxed fit, Henley, ringer and raglan tees. Pick a colour, place your design, download the mockup.",
+  "description": "Upload your logo or artwork (JPG or PNG) and see it printed on real photos of our men's basics — regular fit, box fit, raglan, ringer and Henley tees in every colour we make.",
   "short_name": "Customize Your T-Shirt",
   "service_name": "Custom printed and embroidered t-shirts",
   "service_type": "Custom t-shirt printing",
   "badge": "Free Design Preview · No Sign-Up",
   "h1": "Customize Your <span>T-Shirt</span>",
-  "sub": "Upload your logo or artwork and see it on one of our ready basics — box fit, relaxed fit, Henley, ringer or raglan tees in their real colours. When you're happy, we'll make it for you.",
+  "sub": "Upload your logo or artwork and see it printed on real photos of our men's basics — regular fit, box fit, raglan, ringer and Henley tees, in every colour we make. When you're happy, we'll make it for you.",
   "hero_image": "page-hero-craftsperson.jpg",
   "hero_alt": "A craftsperson finishing a garment at Asha Garment Factory, Hyderabad",
   "hero_w": 1500,
@@ -22,13 +22,13 @@
     ["Is my design uploaded or stored anywhere?",
      "No. The preview runs entirely in your browser — your artwork never leaves your device until you choose to send it to us."],
     ["Which t-shirts can I put my design on?",
-     "The designer uses our ready men's basics — the <strong>Box Fit Tee</strong>, <strong>Relaxed Fit Tee</strong>, <strong>Henley Tee</strong>, <strong>Ringer Tee</strong> and <strong>Raglan Sleeve Tee</strong> — in the colours we already make them in. You can see each one on our <a href=\"https://www.shopforasha.com/\" target=\"_blank\" rel=\"noopener\">Shop for Asha</a> store. Need a different fit or colour? We can make that to your spec too."],
+     "The designer uses our S/S 2027 men's basics — the <strong>Regular Fit</strong> and <strong>Box Fit</strong> tees in 10 colours each, plus the <strong>Raglan Sleeve</strong>, <strong>Ringer</strong> and <strong>Henley</strong> tees — photographed in every colour we make. All are 100% cotton: 180 GSM single jersey, or 220 GSM French terry for the box fit. Need a different fit or colour? We can make that to your spec too."],
     ["Will the printed t-shirt look exactly like the preview?",
      "The preview shows placement, size and colour contrast. Before bulk production we make a <strong>physical sample in about 3 weeks</strong> so you can check the real print, fabric and fit."],
     ["How many custom t-shirts do I need to order?",
      "Our minimum is <strong>100 pieces per design</strong>. You can split that across sizes, and we can produce up to 20,000 pieces a month for larger programmes."],
     ["Should my design be printed or embroidered?",
-     "Large, colourful artwork usually suits <strong>screen printing</strong> or <strong>heat transfer</strong>. Small logos on the chest look premium in <strong>embroidery</strong>. Send us your mockup and we'll recommend the best method and give you a price for each."],
+     "Large or multi-colour artwork usually suits <strong>screen printing</strong> or vibrant <strong>DTF printing</strong>. Small logos on the chest look premium in <strong>embroidery</strong>. Send us your mockup and we'll recommend the best method and give you a price for each."],
     ["How do I send my design for a quote?",
      "Click <em>Download mockup</em>, then <em>Use this design in my quote</em> — it fills in your colour and placement. Email or WhatsApp us the mockup and your original artwork file, and we'll reply within 24 hours."]
   ]
@@ -46,7 +46,7 @@
 
       <div class="designer">
         <div class="designer-stage">
-          <canvas id="tee-canvas" width="1000" height="1100"
+          <canvas id="tee-canvas" width="783" height="1100"
             aria-label="T-shirt preview. Drag your design to move it."></canvas>
           <p class="designer-empty" id="designer-empty">Upload a design to see it here</p>
         </div>
@@ -75,14 +75,6 @@
           <div class="designer-step">
             <h3><span>3</span> Pick a colour</h3>
             <div class="swatches" id="swatches" role="radiogroup" aria-label="T-shirt colour"></div>
-            <div class="basic-card" id="basic-card" hidden>
-              <img id="basic-img" src="" alt="" width="240" height="320" loading="lazy" />
-              <div>
-                <small>Our ready basic</small>
-                <strong id="basic-name"></strong>
-                <a id="basic-link" href="https://www.shopforasha.com/" target="_blank" rel="noopener">See it on Shop for Asha ↗</a>
-              </div>
-            </div>
           </div>
 
           <div class="designer-step">
@@ -94,8 +86,8 @@
             </div>
             <label class="designer-range" for="design-size">
               <span>Size</span>
-              <input type="range" id="design-size" min="10" max="100" value="55" />
-              <output id="design-size-out">55%</output>
+              <input type="range" id="design-size" min="4" max="34" value="22" />
+              <output id="design-size-out">22 cm wide</output>
             </label>
             <p class="designer-hint">Tip: drag the design on the t-shirt to fine-tune its position.</p>
           </div>
@@ -118,7 +110,7 @@
       <div class="offer-grid">
         <div class="offer-card reveal">
           <h3>Printing or embroidery</h3>
-          <p>Screen printing and heat transfer for bold artwork; in-house multi-head embroidery for logos that look
+          <p>Screen printing and vibrant DTF prints for bold artwork; in-house multi-head embroidery for logos that look
             premium on the chest.</p>
         </div>
         <div class="offer-card reveal reveal-delay-1">
@@ -140,4 +132,5 @@
     </div>
   </section>
 
-  <script src="/js/tshirt-designer.js?v=2026-12-31" defer></script>
+  <script src="/js/tshirt-mockups.js?v=2026-12-31b" defer></script>
+  <script src="/js/tshirt-designer.js?v=2026-12-31b" defer></script>
