@@ -1,13 +1,13 @@
 <!--
 {
   "title": "Customize Your T-Shirt — Free Design Preview | Asha Garment Factory",
-  "description": "Upload your logo or artwork (JPG or PNG) and see it on a t-shirt in seconds. Pick a colour, place and size your design, download the mockup — then get it made by Asha Garment Factory.",
+  "description": "Upload your logo or artwork (JPG or PNG) and see it on our men's basics — box fit, relaxed fit, Henley, ringer and raglan tees. Pick a colour, place your design, download the mockup.",
   "short_name": "Customize Your T-Shirt",
   "service_name": "Custom printed and embroidered t-shirts",
   "service_type": "Custom t-shirt printing",
   "badge": "Free Design Preview · No Sign-Up",
   "h1": "Customize Your <span>T-Shirt</span>",
-  "sub": "Upload your logo or artwork and see how it looks on a tee — choose the colour, move and resize your design, and download the mockup. When you're happy, we'll make it for you.",
+  "sub": "Upload your logo or artwork and see it on one of our ready basics — box fit, relaxed fit, Henley, ringer or raglan tees in their real colours. When you're happy, we'll make it for you.",
   "hero_image": "page-hero-craftsperson.jpg",
   "hero_alt": "A craftsperson finishing a garment at Asha Garment Factory, Hyderabad",
   "hero_w": 1500,
@@ -21,6 +21,8 @@
      "A <strong>PNG with a transparent background</strong> gives the cleanest preview. JPGs work too — tick <em>Remove white background</em> to drop a plain white backdrop. For production we'll ask for the highest-resolution file you have, or a vector file (AI, PDF, SVG) if you have one."],
     ["Is my design uploaded or stored anywhere?",
      "No. The preview runs entirely in your browser — your artwork never leaves your device until you choose to send it to us."],
+    ["Which t-shirts can I put my design on?",
+     "The designer uses our ready men's basics — the <strong>Box Fit Tee</strong>, <strong>Relaxed Fit Tee</strong>, <strong>Henley Tee</strong>, <strong>Ringer Tee</strong> and <strong>Raglan Sleeve Tee</strong> — in the colours we already make them in. You can see each one on our <a href=\"https://www.shopforasha.com/\" target=\"_blank\" rel=\"noopener\">Shop for Asha</a> store. Need a different fit or colour? We can make that to your spec too."],
     ["Will the printed t-shirt look exactly like the preview?",
      "The preview shows placement, size and colour contrast. Before bulk production we make a <strong>physical sample in about 3 weeks</strong> so you can check the real print, fabric and fit."],
     ["How many custom t-shirts do I need to order?",
@@ -65,12 +67,26 @@
           </div>
 
           <div class="designer-step">
-            <h3><span>2</span> Pick a t-shirt colour</h3>
-            <div class="swatches" id="swatches" role="radiogroup" aria-label="T-shirt colour"></div>
+            <h3><span>2</span> Choose your basic</h3>
+            <div class="placement styles" id="styles" role="radiogroup" aria-label="T-shirt style"></div>
+            <p class="designer-hint" id="style-note"></p>
           </div>
 
           <div class="designer-step">
-            <h3><span>3</span> Place and size it</h3>
+            <h3><span>3</span> Pick a colour</h3>
+            <div class="swatches" id="swatches" role="radiogroup" aria-label="T-shirt colour"></div>
+            <div class="basic-card" id="basic-card" hidden>
+              <img id="basic-img" src="" alt="" width="240" height="320" loading="lazy" />
+              <div>
+                <small>Our ready basic</small>
+                <strong id="basic-name"></strong>
+                <a id="basic-link" href="https://www.shopforasha.com/" target="_blank" rel="noopener">See it on Shop for Asha ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="designer-step">
+            <h3><span>4</span> Place and size it</h3>
             <div class="placement" id="placement" role="group" aria-label="Design placement">
               <button type="button" data-place="centre" class="active">Centre chest</button>
               <button type="button" data-place="left">Left chest</button>
@@ -124,4 +140,4 @@
     </div>
   </section>
 
-  <script src="/js/tshirt-designer.js?v=2026-12-30" defer></script>
+  <script src="/js/tshirt-designer.js?v=2026-12-31" defer></script>

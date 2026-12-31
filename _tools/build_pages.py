@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / '_tools' / 'pages'
 SITE = 'https://www.ashagarmentfactory.co.in'
-CSS_VERSION = '2026-12-30b'
+CSS_VERSION = '2026-12-31'
 LASTMOD = '2026-12-30'
 
 WHATSAPP = 'https://wa.me/919985931288?text=Hi%2C+I%27d+like+to+enquire+about+garment+manufacturing+at+Asha+Garment+Factory.'

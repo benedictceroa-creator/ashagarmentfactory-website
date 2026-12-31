@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Customize Your T-Shirt — Free Design Preview | Asha Garment Factory</title>
-  <meta name="description" content="Upload your logo or artwork (JPG or PNG) and see it on a t-shirt in seconds. Pick a colour, place and size your design, download the mockup — then get it made by Asha Garment Factory." />
+  <meta name="description" content="Upload your logo or artwork (JPG or PNG) and see it on our men&#x27;s basics — box fit, relaxed fit, Henley, ringer and raglan tees. Pick a colour, place your design, download the mockup." />
   <link rel="canonical" href="https://www.ashagarmentfactory.co.in/customize-your-tshirt/" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0f1c2e" />
@@ -22,7 +22,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.ashagarmentfactory.co.in/customize-your-tshirt/" />
   <meta property="og:title" content="Customize Your T-Shirt — Free Design Preview | Asha Garment Factory" />
-  <meta property="og:description" content="Upload your logo or artwork (JPG or PNG) and see it on a t-shirt in seconds. Pick a colour, place and size your design, download the mockup — then get it made by Asha Garment Factory." />
+  <meta property="og:description" content="Upload your logo or artwork (JPG or PNG) and see it on our men&#x27;s basics — box fit, relaxed fit, Henley, ringer and raglan tees. Pick a colour, place your design, download the mockup." />
   <meta property="og:site_name" content="Asha Garment Factory" />
   <meta property="og:image" content="https://www.ashagarmentfactory.co.in/Images/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -39,7 +39,7 @@
       "@id": "https://www.ashagarmentfactory.co.in/customize-your-tshirt/#webpage",
       "url": "https://www.ashagarmentfactory.co.in/customize-your-tshirt/",
       "name": "Customize Your T-Shirt — Free Design Preview | Asha Garment Factory",
-      "description": "Upload your logo or artwork (JPG or PNG) and see it on a t-shirt in seconds. Pick a colour, place and size your design, download the mockup — then get it made by Asha Garment Factory.",
+      "description": "Upload your logo or artwork (JPG or PNG) and see it on our men's basics — box fit, relaxed fit, Henley, ringer and raglan tees. Pick a colour, place your design, download the mockup.",
       "isPartOf": {
         "@id": "https://www.ashagarmentfactory.co.in/#website"
       },
@@ -75,7 +75,7 @@
       "@id": "https://www.ashagarmentfactory.co.in/customize-your-tshirt/#service",
       "name": "Custom printed and embroidered t-shirts",
       "serviceType": "Custom t-shirt printing",
-      "description": "Upload your logo or artwork (JPG or PNG) and see it on a t-shirt in seconds. Pick a colour, place and size your design, download the mockup — then get it made by Asha Garment Factory.",
+      "description": "Upload your logo or artwork (JPG or PNG) and see it on our men's basics — box fit, relaxed fit, Henley, ringer and raglan tees. Pick a colour, place your design, download the mockup.",
       "provider": {
         "@type": "Organization",
         "@id": "https://www.ashagarmentfactory.co.in/#organization",
@@ -120,6 +120,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "No. The preview runs entirely in your browser — your artwork never leaves your device until you choose to send it to us."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which t-shirts can I put my design on?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The designer uses our ready men's basics — the Box Fit Tee, Relaxed Fit Tee, Henley Tee, Ringer Tee and Raglan Sleeve Tee — in the colours we already make them in. You can see each one on our Shop for Asha store. Need a different fit or colour? We can make that to your spec too."
           }
         },
         {
@@ -171,7 +179,7 @@
   </noscript>
   <link rel="preload" as="image" href="/Images/page-hero-craftsperson.jpg" fetchpriority="high" />
 
-  <link rel="stylesheet" href="/css/styles.css?v=2026-12-30b" />
+  <link rel="stylesheet" href="/css/styles.css?v=2026-12-31" />
 </head>
 
 <body>
@@ -217,7 +225,7 @@
       </nav>
       <p class="hero-badge">Free Design Preview · No Sign-Up</p>
       <h1>Customize Your <span>T-Shirt</span></h1>
-      <p class="hero-sub">Upload your logo or artwork and see how it looks on a tee — choose the colour, move and resize your design, and download the mockup. When you're happy, we'll make it for you.</p>
+      <p class="hero-sub">Upload your logo or artwork and see it on one of our ready basics — box fit, relaxed fit, Henley, ringer or raglan tees in their real colours. When you're happy, we'll make it for you.</p>
       <div class="hero-btns">
         <a href="#designer" class="btn btn-primary">Start Designing</a>
         <a href="https://wa.me/919985931288?text=Hi%2C+I%27d+like+to+enquire+about+garment+manufacturing+at+Asha+Garment+Factory." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">💬 WhatsApp Us</a>
@@ -279,12 +287,26 @@
           </div>
 
           <div class="designer-step">
-            <h3><span>2</span> Pick a t-shirt colour</h3>
-            <div class="swatches" id="swatches" role="radiogroup" aria-label="T-shirt colour"></div>
+            <h3><span>2</span> Choose your basic</h3>
+            <div class="placement styles" id="styles" role="radiogroup" aria-label="T-shirt style"></div>
+            <p class="designer-hint" id="style-note"></p>
           </div>
 
           <div class="designer-step">
-            <h3><span>3</span> Place and size it</h3>
+            <h3><span>3</span> Pick a colour</h3>
+            <div class="swatches" id="swatches" role="radiogroup" aria-label="T-shirt colour"></div>
+            <div class="basic-card" id="basic-card" hidden>
+              <img id="basic-img" src="" alt="" width="240" height="320" loading="lazy" />
+              <div>
+                <small>Our ready basic</small>
+                <strong id="basic-name"></strong>
+                <a id="basic-link" href="https://www.shopforasha.com/" target="_blank" rel="noopener">See it on Shop for Asha ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="designer-step">
+            <h3><span>4</span> Place and size it</h3>
             <div class="placement" id="placement" role="group" aria-label="Design placement">
               <button type="button" data-place="centre" class="active">Centre chest</button>
               <button type="button" data-place="left">Left chest</button>
@@ -338,7 +360,7 @@
     </div>
   </section>
 
-  <script src="/js/tshirt-designer.js?v=2026-12-30" defer></script>
+  <script src="/js/tshirt-designer.js?v=2026-12-31" defer></script>
 
   <section class="section section-dark" id="process">
     <div class="container">
@@ -432,6 +454,18 @@
             <div class="faq-a">
               <div class="faq-a-inner">
                 No. The preview runs entirely in your browser — your artwork never leaves your device until you choose to send it to us.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-q" aria-expanded="false">
+              Which t-shirts can I put my design on?
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-a">
+              <div class="faq-a-inner">
+                The designer uses our ready men's basics — the <strong>Box Fit Tee</strong>, <strong>Relaxed Fit Tee</strong>, <strong>Henley Tee</strong>, <strong>Ringer Tee</strong> and <strong>Raglan Sleeve Tee</strong> — in the colours we already make them in. You can see each one on our <a href="https://www.shopforasha.com/" target="_blank" rel="noopener">Shop for Asha</a> store. Need a different fit or colour? We can make that to your spec too.
               </div>
             </div>
           </div>
@@ -741,7 +775,7 @@
   <a href="https://wa.me/919985931288?text=Hi%2C+I%27d+like+to+enquire+about+garment+manufacturing+at+Asha+Garment+Factory."
     class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">💬</a>
 
-  <script src="/js/main.js?v=2026-12-30b"></script>
+  <script src="/js/main.js?v=2026-12-31"></script>
 
 </body>
 
